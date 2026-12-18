@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if concierto %}Editar{% else %}Nuevo{% endif %} Concierto - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      .form-control-dark, .form-select-dark {
+        background-color: #090d16 !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        color: #f9fafb !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+      }
+      .form-control-dark:focus, .form-select-dark:focus {
+        border-color: #d946ef !important;
+        box-shadow: 0 0 0 0.25rem rgba(217, 70, 239, 0.2) !important;
+      }
+      .form-label {
+        color: #d1d5db;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+    </style>
+</head>
+<body>
+    {% include "menu.html" %}
+    <div class="container pb-5">
+        <div class="card card-festival p-4 p-md-5 mx-auto" style="max-width: 760px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-white mb-1">
+                        {% if concierto %}
+                            <i class="bi bi-pencil-square text-info me-2"></i>Editar Concierto
+                        {% else %}
+                            <i class="bi bi-stars text-warning me-2"></i>Nuevo Concierto
+                        {% endif %}
+                    </h2>
+                    <p class="text-secondary small mb-0">Completa la ficha técnica del evento</p>
+                </div>
+                <a href="{{ url_for('listar_conciertos') }}" class="btn btn-glass btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i> Volver
+                </a>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label">Artista o Banda *</label>
+                        <input type="text" name="artista" class="form-control form-control-dark" required
+                               placeholder="Ej. Coldplay, Rosalía, Metallica..."
+                               value="{{ concierto.artista if concierto else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Recinto / Sala *</label>
+                        <input type="text" name="recinto" class="form-control form-control-dark" required
+                               placeholder="Ej. Estadio Santiago Bernabéu"
+                               value="{{ concierto.recinto if concierto else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Ciudad *</label>
+                        <input type="text" name="ciudad" class="form-control form-control-dark" required
+                               placeholder="Ej. Madrid"
+                               value="{{ concierto.ciudad if concierto else '' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha y Hora *</label>
+                        <input type="datetime-local" name="fecha" class="form-control form-control-dark" required
+                               value="{{ concierto.fecha if concierto else '' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Precio Entrada (€) *</label>
+                        <input type="number" step="0.01" min="0" name="precio_entrada" class="form-control form-control-dark" required
+                               placeholder="45.00"
+                               value="{{ concierto.precio_entrada if concierto else '' }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Estado</label>
+                        <select name="estado" class="form-select form-select-dark">
+                            {% set est = concierto.estado if concierto else 'Programado' %}
+                            <option value="Programado" {% if est == 'Programado' %}selected{% endif %}>Programado</option>
+                            <option value="Agotado" {% if est == 'Agotado' %}selected{% endif %}>Agotado</option>
+                            <option value="Cancelado" {% if est == 'Cancelado' %}selected{% endif %}>Cancelado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Notas / Descripción adicional</label>
+                        <textarea name="notas" rows="3" class="form-control form-control-dark"
+                                  placeholder="Apertura de puertas, artistas invitados, gira...">{{ concierto.notas if concierto else '' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Subir Imágenes (puedes seleccionar varias)</label>
+                        <input type="file" name="imagenes" multiple accept="image/*" class="form-control form-control-dark">
+                        <div class="form-text text-secondary">Formatos permitidos: PNG, JPG, JPEG, GIF, WEBP.</div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-3 pt-3 border-top border-secondary border-opacity-25">
+                        <a href="{{ url_for('listar_conciertos') }}" class="btn btn-glass rounded-pill px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-neon rounded-pill px-5">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            {% if concierto %}Guardar Cambios{% else %}Crear Concierto{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Galería de imágenes actuales (solo al editar) -->
+            {% if concierto and concierto.imagenes %}
+            <div class="mt-5 pt-4 border-top border-secondary border-opacity-25">
+                <h5 class="fw-bold text-white mb-3"><i class="bi bi-images me-2 text-info"></i>Galería Actual</h5>
+                <div class="row g-3">
+                    {% for img in concierto.imagenes %}
+                    <div class="col-6 col-md-4">
+                        <div class="position-relative rounded-3 overflow-hidden border border-secondary border-opacity-50">
+                            <img src="{{ img.ruta_imagen }}" alt="Foto concierto" class="w-100" style="height: 120px; object-fit: cover;">
+                            <form action="{{ url_for('borrar_imagen', concierto_id=concierto.id, imagen_id=img.id) }}" method="POST"
+                                  class="position-absolute top-0 end-0 m-2"
+                                  onsubmit="return confirm('¿Eliminar esta imagen?');">
+                                <button type="submit" class="btn btn-danger btn-sm rounded-circle shadow" title="Borrar foto">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
